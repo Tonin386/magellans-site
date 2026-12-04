@@ -9,8 +9,15 @@
     <c-field :field="form.subject" />
   </div>
   <c-field :field="form.message" />
+  <div x-data="contactPublish" class="space-y-4 rounded-2xl border border-amber-500/25 bg-amber-500/[0.06] p-4 sm:p-5">
+    <c-field :field="form.publish" />
+    <div x-show="publish" class="grid gap-5 sm:grid-cols-[14rem_1fr]">
+      <div><label class="label" for="{{ form.post_category.id_for_label }}">{{ form.post_category.label }}</label><c-field :field="form.post_category" hide_label="1" /></div>
+      <div><label class="label" for="{{ form.post_title.id_for_label }}">{{ form.post_title.label }}</label><c-field :field="form.post_title" hide_label="1" /></div>
+    </div>
+  </div>
   <div class="flex flex-wrap items-center justify-between gap-4">
-    <p class="text-xs text-ink-400">Tes informations servent uniquement à te répondre.</p>
+    <p class="text-xs text-ink-400">Tes informations servent uniquement à te répondre. <a href="{% url 'noticeboard:list' %}" class="underline underline-offset-4 hover:text-amber-400">Voir le tableau des annonces</a></p>
     <button type="submit" class="btn btn-primary btn-lg">
       <span class="htmx-indicator spinner -ml-1" aria-hidden="true"></span>
       Envoyer le message {% icon "send" %}

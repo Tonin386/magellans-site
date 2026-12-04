@@ -1,0 +1,10 @@
+<form method="post" action="{% url 'noticeboard:reply' post.pk %}" hx-post="{% url 'noticeboard:reply' post.pk %}" hx-target="#reply-form-container" hx-swap="innerHTML" class="space-y-4" novalidate>
+  {% csrf_token %}
+  <c-form-errors :form="reply_form" />
+  <c-field :field="reply_form.body" />
+  <c-field :field="reply_form.show_contact" />
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="flex items-center gap-1.5 text-xs text-muted">{% icon "lock-keyhole" %} Affiché : ton prénom et l'initiale de ton nom, rien d'autre.</p>
+    <button type="submit" class="btn btn-primary btn-sm"><span class="htmx-indicator spinner -ml-1"></span>{% icon "send" %} Publier ma réponse</button>
+  </div>
+</form>

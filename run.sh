@@ -18,6 +18,7 @@
 #    ./run.sh watchdog        Redémarre le site s'il ne répond plus (cron, toutes les 5 min)
 #    ./run.sh maintenance     Ménage hebdomadaire + alertes (certificat, disque)
 #    ./run.sh sync            Synchronise les adhésions HelloAsso
+#    ./run.sh noticeboard     Tableau des annonces : rappels, archivage, effacement des brouillons (cron, quotidien)
 #    ./run.sh up | down | restart | status | logs [service] | shell | python | manage <cmd>
 #    ./run.sh gitupdate       (poste de dev) publie dev → production → main
 #
@@ -386,6 +387,7 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 45 1 * * 0   cd $ROOT && ./run.sh backup --media >> $LOG_DIR/backup.log 2>&1
 30 2 1 * *   cd $ROOT && ./run.sh check-backup >> $LOG_DIR/backup.log 2>&1
 20 */6 * * * cd $ROOT && ./run.sh sync >> $LOG_DIR/sync.log 2>&1
+40 7 * * *   cd $ROOT && ./run.sh noticeboard >> $LOG_DIR/noticeboard.log 2>&1
 30 3 * * 1   cd $ROOT && ./run.sh maintenance >> $LOG_DIR/maintenance.log 2>&1
 # <<< magellans-site <<<
 EOF
@@ -468,6 +470,7 @@ case "${1:-help}" in
   watchdog) cmd_watchdog ;;
   maintenance) cmd_maintenance ;;
   sync) in_django helloasso_sync "${@:2}" ;;
+  noticeboard) in_django noticeboard_maintenance "${@:2}" ;;
   up|log) "${COMPOSE[@]}" up -d --remove-orphans; [ "$1" = "log" ] && "${COMPOSE[@]}" logs -f; true ;;
   down) stop_scripts; "${COMPOSE[@]}" down ;;
   restart) "${COMPOSE[@]}" restart django nginx ;;
@@ -486,5 +489,5 @@ case "${1:-help}" in
     git checkout production && git merge --ff-only dev && git push
     git checkout main && git merge --no-edit dev && git push
     git checkout dev ;;
-  help|*) sed -n '3,25p' "$0" ;;
+  help|*) sed -n '3,26p' "$0" ;;
 esac

@@ -1,0 +1,20 @@
+{% load bo noticeboard %}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Annonce</th><th>Auteur·ice</th><th class="num">Réponses</th><th>{% sort_header "date" "Déposée" %}</th><th>Statut</th></tr></thead>
+    <tbody>
+      {% for post in rows %}
+      <tr data-href="{% url 'backoffice:noticeboard-post' post.pk %}">
+        <td><a href="{% url 'backoffice:noticeboard-post' post.pk %}" class="font-semibold hover:text-accent">{{ post.title }}</a><span class="block text-xs text-muted">{{ post.get_category_display }} · {{ post.get_source_display }}</span></td>
+        <td>{{ post|post_author_name }}<span class="block text-xs text-muted">{{ post.author_email }}</span></td>
+        <td class="num">{{ post.reply_count }}</td>
+        <td class="whitespace-nowrap text-muted">{{ post.created_at|date:"j M Y" }}</td>
+        <td>{% if post.is_hidden %}<c-badge tone="danger">Masquée</c-badge>{% elif post.status == "published" %}<c-badge tone="success">En ligne</c-badge>{% elif post.status == "pending" %}<c-badge tone="warning">En attente</c-badge>{% else %}<c-badge tone="neutral">{{ post.get_status_display }}</c-badge>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="py-12 text-center text-muted">Aucune annonce.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "backoffice/partials/pagination.html" %}

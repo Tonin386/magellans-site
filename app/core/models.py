@@ -136,6 +136,11 @@ class SiteSettings(models.Model):
     notify_funding = models.TextField(
         "Demandes d'aide à projet", blank=True, default="contact@magellans.fr", help_text="Une adresse par ligne."
     )
+    notify_noticeboard = models.TextField(
+        "Tableau des annonces (nouvelles annonces, signalements)",
+        blank=True,
+        help_text="Une adresse par ligne. Vide : les adresses du formulaire de contact.",
+    )
 
     # --- Annonce & mise en avant -------------------------------------------
     announcement_enabled = models.BooleanField("Afficher le bandeau d'annonce", default=False)

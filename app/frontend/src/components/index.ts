@@ -9,6 +9,7 @@ import type { AlpineInstance } from "@alpinejs/csp";
 
 import { antispam } from "./antispam";
 import { consent } from "./consent";
+import { contactPublish } from "./contact-publish";
 import { defineComponent } from "./define";
 import { countUp } from "./count-up";
 import { filterList } from "./filter-list";
@@ -451,6 +452,7 @@ export function registerComponents(Alpine: AlpineInstance): void {
   );
 
   Alpine.data("consent", consent);
+  Alpine.data("contactPublish", contactPublish);
   Alpine.data("countUp", countUp);
   Alpine.data("filterList", filterList);
   Alpine.data("helloassoWidget", helloassoWidget);

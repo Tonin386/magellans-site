@@ -31,6 +31,7 @@ Installées par `./run.sh cron`, et réinstallées automatiquement après chaque
 | dimanche 01:45 | `backup --media` | Archive des fichiers (les 4 dernières) |
 | le 1er du mois 02:30 | `check-backup` | Restaure la dernière sauvegarde dans une base jetable pour prouver qu'elle est exploitable |
 | toutes les 6 h | `sync` | Synchronisation des adhésions HelloAsso (filet de sécurité du webhook) |
+| chaque jour 07:40 | `noticeboard` | Annonces : rappel 7 jours avant expiration, archivage des annonces expirées, effacement des annonces jamais confirmées après 30 jours |
 | lundi 03:30 | `maintenance` | Sessions expirées, images Docker inutiles, journaux ; alerte si le certificat expire dans moins de 14 jours ou si le disque dépasse 85 % |
 
 Les alertes partent par e-mail vers les membres du CA ayant le rôle **Webmaster**

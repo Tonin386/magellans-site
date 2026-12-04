@@ -118,7 +118,10 @@ class ProfileForm(StyledFormMixin, forms.ModelForm):
 
     class Meta:
         model = Person
-        fields = ["first_name", "last_name", "phone", "gender", "bio", "skills", "portfolio_url", "instagram_url", "show_in_directory"]
+        fields = [
+            "first_name", "last_name", "phone", "gender", "bio", "skills", "portfolio_url", "instagram_url", "show_in_directory",
+            "notify_replies", "notify_messages",
+        ]
         widgets = {
             "gender": forms.Select(choices=[("", "Je préfère ne pas le dire")] + GENDER_CHOICES),
             "bio": forms.Textarea(attrs={"rows": 4, "placeholder": "Ce que tu fais, ce que tu aimerais faire…"}),

@@ -1,0 +1,20 @@
+{% if posts %}
+<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  {% for post in posts %}<li>{% include "noticeboard/partials/post_card.html" %}</li>{% endfor %}
+</ul>
+{% if page.paginator.num_pages > 1 %}
+<nav class="mt-8 flex items-center justify-center gap-2 text-sm" aria-label="Pagination">
+  {% if page.has_previous %}<a class="btn btn-secondary btn-sm" href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if category %}categorie={{ category }}&{% endif %}{% if show_resolved %}pourvues=1&{% endif %}page={{ page.previous_page_number }}">{% icon "chevron-left" %} Précédentes</a>{% endif %}
+  <span class="px-3 font-semibold">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-secondary btn-sm" href="?{% if query %}q={{ query|urlencode }}&{% endif %}{% if category %}categorie={{ category }}&{% endif %}{% if show_resolved %}pourvues=1&{% endif %}page={{ page.next_page_number }}">Suivantes {% icon "chevron-right" %}</a>{% endif %}
+</nav>
+{% endif %}
+{% elif query or category %}
+<c-empty icon="search" title="Aucune annonce ne correspond">Essaie d'autres mots, une autre catégorie… ou publie toi-même l'annonce que tu cherchais !
+  <c-slot name="actions"><c-button href="{% url 'noticeboard:list' %}" variant="secondary">Tout afficher</c-button><c-button href="{% url 'noticeboard:create' %}" icon="megaphone">Publier une annonce</c-button></c-slot>
+</c-empty>
+{% else %}
+<c-empty icon="megaphone" title="Le tableau attend sa première annonce">Une équipe à monter, un rôle à pourvoir, du matériel à trouver ? Lance-toi, tu seras le ou la première !
+  <c-slot name="actions"><c-button href="{% url 'noticeboard:create' %}" icon="megaphone">Publier une annonce</c-button></c-slot>
+</c-empty>
+{% endif %}

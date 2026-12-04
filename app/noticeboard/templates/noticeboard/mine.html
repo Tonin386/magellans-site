@@ -1,0 +1,51 @@
+{% extends "layouts/app.html" %}
+
+{% block title %}Mes annonces{% endblock %}
+
+{% block content %}
+<c-page-header title="Mes annonces" subtitle="Les annonces que tu as publiées, et celles auxquelles tu as répondu.">
+  <c-button href="{% url 'noticeboard:list' %}" variant="secondary" icon="megaphone">Le tableau</c-button>
+  <c-button href="{% url 'noticeboard:create' %}" icon="plus">Publier une annonce</c-button>
+</c-page-header>
+
+{% if posts %}
+<div class="card overflow-hidden">
+  <ul class="divide-y divide-line">
+    {% for post in posts %}
+    <li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:px-5">
+      <span class="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent-soft text-lg text-accent">{% icon post.category_icon %}</span>
+      <div class="min-w-0 flex-1">
+        <a href="{% if post.status == 'pending' %}{{ post.get_manage_url }}{% else %}{{ post.get_absolute_url }}{% endif %}" class="font-semibold hover:underline">{{ post.title }}</a>
+        <p class="text-xs text-muted">
+          {% if post.is_hidden %}<span class="font-semibold text-red-600 dark:text-red-400">Masquée par le CA</span> · {% endif %}
+          {{ post.get_status_display }}{% if post.status == "published" and post.expires_at %} jusqu'au {{ post.expires_at|date:"j M Y" }}{% endif %}
+          · {{ post.reply_count }} réponse{{ post.reply_count|pluralize }}
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {% if post.status == "pending" %}
+        <c-button href="{{ post.get_manage_url }}" size="sm" icon="megaphone">Publier</c-button>
+        {% else %}
+        <c-button href="{% url 'noticeboard:edit' post.pk %}" variant="ghost" size="sm" icon="square-pen">Modifier</c-button>
+        {% if post.status == "published" %}<button type="button" class="btn btn-ghost btn-sm" hx-post="{% url 'noticeboard:action' post.pk 'extend' %}">{% icon "refresh-cw" %} Prolonger</button>
+        {% else %}<button type="button" class="btn btn-ghost btn-sm" hx-post="{% url 'noticeboard:action' post.pk 'reopen' %}">{% icon "refresh-cw" %} Remettre en ligne</button>{% endif %}
+        {% endif %}
+        <button type="button" class="btn btn-ghost btn-sm btn-icon text-red-600 dark:text-red-400" hx-post="{% url 'noticeboard:action' post.pk 'delete' %}" hx-confirm="Supprimer définitivement « {{ post.title }} » ?" data-confirm-danger data-confirm-label="Supprimer" aria-label="Supprimer">{% icon "trash-2" %}</button>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+<c-empty icon="megaphone" title="Aucune annonce pour l'instant">Une équipe à monter, un rôle à pourvoir, du matériel à trouver ? Publie ta première annonce.
+  <c-slot name="actions"><c-button href="{% url 'noticeboard:create' %}" icon="plus">Publier une annonce</c-button></c-slot>
+</c-empty>
+{% endif %}
+
+{% if replied %}
+<h2 class="mt-10 mb-4 font-display text-xl font-bold">Annonces auxquelles j'ai répondu</h2>
+<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  {% for post in replied %}<li>{% include "noticeboard/partials/post_card.html" %}</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

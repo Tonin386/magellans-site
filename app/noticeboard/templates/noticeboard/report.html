@@ -1,0 +1,11 @@
+{% extends base_template %}
+
+{% block title %}Signaler un contenu{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<div class="{% if not user.is_authenticated %}mx-auto max-w-xl px-4 pt-10 pb-24 sm:px-6{% else %}max-w-xl{% endif %}">
+  <c-page-header title="Signaler un contenu" back="{{ back }}" />
+  <div class="card card-body">{% include "noticeboard/partials/report_form.html" %}</div>
+</div>
+{% endblock %}

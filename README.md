@@ -27,6 +27,8 @@ trésorerie, contenus du site, paramètres).
 | `warehouse` | Magasin : catalogue, réservations, disponibilités, contrats signés en ligne |
 | `bank` | Trésorerie et notes de frais |
 | `dashboard` | Projets, aides à projet, ressources membres |
+| `noticeboard` | Tableau des annonces (`/annonces/`) : publication avec ou sans compte, réponses, signalements, reprise des e-mails reçus |
+| `messaging` | Messagerie privée entre membres (`/membres/messages/`) |
 | `backoffice` | Espace CA (`/espace-ca/`) |
 | `api` | Webhook HelloAsso, notifications de l'ancien site |
 | `frontend/` | Sources TypeScript / CSS compilées par Vite (`frontend/dist`, non versionné) |

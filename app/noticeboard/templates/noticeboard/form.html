@@ -1,0 +1,38 @@
+{% extends base_template %}
+
+{% block title %}{% if post %}Modifier l'annonce{% else %}Publier une annonce{% endif %}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<div class="{% if not user.is_authenticated %}mx-auto max-w-3xl px-4 pt-10 pb-24 sm:px-6{% else %}max-w-3xl{% endif %}">
+  <c-page-header title="{% if post %}Modifier l'annonce{% else %}Publier une annonce{% endif %}" back="{% if post %}{{ post.get_absolute_url }}{% else %}{% url 'noticeboard:list' %}{% endif %}" back_label="{% if post %}Retour à l'annonce{% else %}Toutes les annonces{% endif %}"
+                 subtitle="{% if not post %}Une équipe à monter, un rôle à pourvoir, du matériel à trouver ? Décris ton besoin : la communauté Magellans pourra te répondre.{% endif %}" />
+
+  <form method="post" class="space-y-6" novalidate>
+    {% csrf_token %}
+    <c-form-errors :form="form" />
+    {% if anonymous %}
+    <c-antispam :form="form" />
+    <c-card title="Qui publie ?" subtitle="Pas encore de compte ? Aucun problème : nous t'enverrons un lien pour confirmer la publication.">
+      <div class="grid gap-5 sm:grid-cols-2">
+        <c-field :field="form.name" />
+        <c-field :field="form.email" />
+        <c-field :field="form.phone" />
+      </div>
+      <p class="mt-4 text-sm text-muted">Déjà inscrit·e ? <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="link">Connecte-toi</a> pour publier directement.</p>
+    </c-card>
+    {% endif %}
+    <c-card title="Ton annonce">
+      <div class="space-y-5">{% include "noticeboard/partials/post_fields.html" %}</div>
+    </c-card>
+    <c-alert tone="info" icon="lock-keyhole">
+      Sur l'annonce, seuls ton prénom et l'initiale de ton nom apparaissent. Ton e-mail et ton téléphone ne sont montrés qu'aux membres connecté·es, et seulement si tu coches la case ci-dessus.
+      L'annonce reste en ligne 90 jours (prolongeable) et tu peux la supprimer à tout moment.
+    </c-alert>
+    <div class="flex flex-wrap items-center justify-end gap-3">
+      {% if post %}<c-button href="{{ post.get_absolute_url }}" variant="ghost">Annuler</c-button>{% endif %}
+      <button type="submit" class="btn btn-primary btn-lg">{% icon "megaphone" %} {% if post %}Enregistrer{% elif anonymous %}Envoyer mon annonce{% else %}Publier l'annonce{% endif %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

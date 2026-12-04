@@ -19,6 +19,8 @@ from core.permissions import has_capability
 from dashboard.models import Project, RoleMap
 from members.models import Person
 from memberships.models import Season
+from noticeboard import services as noticeboard_services
+from noticeboard.models import Post
 from warehouse.models import Item
 
 from .forms import ContactForm
@@ -60,6 +62,13 @@ def home(request):
             # L'accueil montre l'équipe d'une saison passée : rappel pour le CA.
             "team_outdated": bool(Season.current()) and team_season != Season.current(),
             "stats": stats,
+            "board_posts": list(
+                Post.objects.open()
+                .select_related("author")
+                .annotate(reply_count=Count("replies", filter=Q(replies__is_hidden=False)))
+                .order_by("-published_at")[:6]
+            ),
+            "board_count": Post.objects.open().count(),
             "form": ContactForm(),
         },
     )
@@ -69,6 +78,24 @@ def home(request):
 # confondus), le formulaire renvoie vers l'adresse e-mail jusqu'au lendemain.
 CONTACT_DAILY_LIMIT = 20
 DAY = 24 * 60 * 60
+
+
+def publish_from_contact(request, data):
+    """Demande de publication cochée dans le formulaire de contact.
+
+    Connecté·e avec la même adresse : publiée tout de suite. Sinon : en attente, avec un lien
+    de confirmation envoyé à l'adresse saisie (rien n'est public sans ce clic).
+    """
+    fields = {"category": data["post_category"], "title": data["post_title"].strip(), "body": data["message"]}
+    user = request.user
+    person = user.person if user.is_authenticated else None
+    if person and person.clean_first_name and user.email.lower() == data["email"].lower():
+        return noticeboard_services.create_site_post(person, request, **fields)
+    post = noticeboard_services.create_pending_post(
+        name=data["name"], email=data["email"], phone=data.get("phone", ""), source=Post.Source.CONTACT_FORM, **fields
+    )
+    log_activity(request, "noticeboard-pending", f"Annonce demandée via le formulaire de contact : « {post.title} ».", target=post, category="content")
+    return post
 
 
 @require_http_methods(["POST"])
@@ -90,13 +117,14 @@ def contact(request):
             site = SiteSettings.load()
             sent = send_templated_email(
                 "contact_message",
-                {"data": data, "subject_label": dict(form.fields["subject"].choices)[data["subject"]]},
+                {"data": data, "subject_label": dict(form.fields["subject"].choices)[data["subject"]], "publish": data.get("publish")},
                 site.recipients("contact"),
                 reply_to=[data["email"]],
             )
             log_activity(request, "contact", f"Message de contact reçu de {data['name']} ({data['email']}).", category="system")
             if sent:
-                return render(request, "showcase/partials/contact_success.html", {"name": data["name"]})
+                post = publish_from_contact(request, data) if data.get("publish") else None
+                return render(request, "showcase/partials/contact_success.html", {"name": data["name"], "post": post})
             cache.delete(duplicate_key)
             form.add_error(None, "Le message n'a pas pu être envoyé. Écris-nous directement par e-mail, désolé !")
     elif form.spam_reasons:

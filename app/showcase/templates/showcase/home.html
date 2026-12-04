@@ -28,6 +28,7 @@
       {% else %}
       <c-button href="#contact" size="lg" icon_right="arrow-right">Nous contacter</c-button>
       {% endif %}
+      <c-button href="{% url 'noticeboard:list' %}" variant="glass" size="lg" icon="megaphone">Les annonces{% if board_count %} <span class="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-ink-950">{{ board_count }}</span>{% endif %}</c-button>
       <c-button href="{% url 'films' %}" variant="glass" size="lg" icon="clapperboard">Voir nos films</c-button>
     </div>
   </div>
@@ -58,6 +59,35 @@
       <dd class="order-first font-display text-4xl font-extrabold text-white sm:text-5xl"><span x-text="value">{{ stats.items }}</span></dd>
     </div>
   </dl>
+</section>
+
+{# ================================================== TABLEAU DES ANNONCES #}
+<section id="annonces" class="relative isolate scroll-mt-20 overflow-hidden border-b border-white/8">
+  <div class="pointer-events-none absolute -top-40 left-1/2 -z-10 h-80 w-[56rem] -translate-x-1/2 rounded-full bg-amber-500/12 blur-3xl" aria-hidden="true"></div>
+  <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24">
+    <div class="reveal flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
+        <p class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-bold tracking-[0.14em] text-amber-300 uppercase">{% icon "sparkles" %} Nouveau · Le tableau des annonces</p>
+        <h2 class="mt-4 text-4xl font-extrabold text-white sm:text-5xl">Trouve ton équipe, ton rôle, <span class="accent-serif text-amber-400">ton matos.</span></h2>
+        <p class="mt-4 text-lg leading-relaxed text-ink-300">Chef·fe op, ingé son, comédien·nes, un lieu de tournage, un coup de main pour le montage… Publie ta recherche, même sans compte : toute la communauté Magellans peut y répondre, publiquement ou en message privé.</p>
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-3">
+        <c-button href="{% url 'noticeboard:create' %}" size="lg" icon="megaphone">Publier une annonce</c-button>
+        <c-button href="{% url 'noticeboard:list' %}" variant="glass" size="lg" icon_right="arrow-right">{% if board_count %}Voir les {{ board_count }} annonce{{ board_count|pluralize }}{% else %}Voir le tableau{% endif %}</c-button>
+      </div>
+    </div>
+    {% if board_posts %}
+    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% for post in board_posts %}<li class="reveal">{% include "noticeboard/partials/post_card.html" %}</li>{% endfor %}
+    </ul>
+    {% else %}
+    <div class="reveal mt-12 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-3xl border border-white/10 bg-white/[0.03] p-6"><span class="grid size-11 place-items-center rounded-2xl bg-amber-500 text-xl text-ink-950">{% icon "clapperboard" %}</span><p class="mt-4 font-bold text-white">« Cherche ingé son pour un court en mars »</p><p class="mt-1 text-sm text-ink-400">Monte ton équipe technique.</p></div>
+      <div class="rounded-3xl border border-white/10 bg-white/[0.03] p-6"><span class="grid size-11 place-items-center rounded-2xl bg-amber-500 text-xl text-ink-950">{% icon "drama" %}</span><p class="mt-4 font-bold text-white">« Casting : deux rôles pour un clip »</p><p class="mt-1 text-sm text-ink-400">Trouve tes comédien·nes.</p></div>
+      <div class="rounded-3xl border border-white/10 bg-white/[0.03] p-6"><span class="grid size-11 place-items-center rounded-2xl bg-amber-500 text-xl text-ink-950">{% icon "camera" %}</span><p class="mt-4 font-bold text-white">« Qui aurait un appartement années 70 ? »</p><p class="mt-1 text-sm text-ink-400">Matériel, décors, lieux.</p></div>
+    </div>
+    {% endif %}
+  </div>
 </section>
 
 {# ============================================================ COULISSES #}

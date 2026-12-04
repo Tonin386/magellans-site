@@ -16,6 +16,8 @@ from dashboard.models import Project, RoleMap
 from members.auth_views import send_activation_email, send_invitation_email
 from members.models import Member, Person
 from memberships.models import Membership, Season
+from messaging.models import PrivateMessage
+from noticeboard.models import Post, Reply
 from warehouse.models import Order
 
 from ..forms import BoardRolesForm, LinkAccountForm, PersonForm
@@ -113,8 +115,34 @@ def person_detail(request, pk):
         "credits": RoleMap.objects.filter(person=person).select_related("project"),
         "directed": Project.objects.filter(director=person),
         "can_edit_roles": has_capability(request.user, "roles"),
+        "community": {
+            "posts": Post.objects.filter(author=person).count(),
+            "replies": Reply.objects.filter(author=account).count() if account else 0,
+            "messages": PrivateMessage.objects.filter(sender=account).count() if account else 0,
+        },
     }
     return render(request, "backoffice/people/detail.html", context)
+
+
+@capability_required("people")
+@require_POST
+def person_purge_community(request, pk):
+    """Droit à l'effacement : annonces, réponses et messages privés de la personne."""
+    person = get_object_or_404(Person.objects.select_related("site_profile"), pk=pk)
+    account = person.site_profile
+    posts = Post.objects.filter(author=person).delete()[0]
+    replies = Reply.objects.filter(author=account).delete()[0] if account else 0
+    sent = PrivateMessage.objects.filter(sender=account).delete()[0] if account else 0
+    log_activity(
+        request,
+        "community-purged",
+        f"Annonces, réponses et messages de {person.display_name} effacés (RGPD).",
+        target=person,
+        category="people",
+        data={"annonces_et_reponses": posts, "reponses": replies, "messages": sent},
+    )
+    messages.success(request, "Annonces, réponses et messages privés effacés.")
+    return smart_redirect(request, "backoffice:person-detail", pk=person.pk)
 
 
 @capability_required("people")

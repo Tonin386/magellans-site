@@ -1,0 +1,69 @@
+{% extends base_template %}
+{% load noticeboard %}
+
+{% block title %}{% if post.status == "pending" %}Publier mon annonce{% else %}Gérer mon annonce{% endif %}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<div class="{% if not user.is_authenticated %}mx-auto max-w-3xl px-4 pt-10 pb-24 sm:px-6{% else %}max-w-3xl{% endif %}">
+  {% if post.status == "pending" %}
+  <c-page-header eyebrow="Tableau des annonces" title="Publier ta demande sur le site ?"
+                 subtitle="{% if post.source == 'import' %}Tu nous as écrit{% if post.received_at %} le {{ post.received_at|date:'j F Y' }}{% endif %}. Le site a désormais un tableau d'annonces où toute la communauté Magellans peut lire ta demande et y répondre.{% else %}Vérifie ton annonce, modifie-la si besoin, puis publie-la.{% endif %}" />
+  <c-alert tone="brand" class="mb-6" title="Rien n'est publié sans ton accord">
+    Relis et ajuste le texte ci-dessous (nous avons masqué les e-mails et numéros qu'il contenait), puis clique sur « Publier ». Seuls ton prénom et l'initiale de ton nom seront affichés (« <strong>{{ post|post_author_name }}</strong> »).
+    Tu pourras modifier ou supprimer l'annonce à tout moment grâce à ce lien. Si tu ne fais rien, elle sera effacée le {{ post.purge_date|date:"j F Y" }}.
+  </c-alert>
+  {% else %}
+  <c-page-header eyebrow="Tableau des annonces" title="Gérer mon annonce" subtitle="Garde ce lien : il te permet de modifier, clore ou supprimer ton annonce à tout moment." />
+  {% if post.is_hidden %}<c-alert tone="danger" class="mb-6" title="Annonce masquée par le CA">Elle n'est plus visible publiquement.{% if post.hidden_reason %} Motif : {{ post.hidden_reason }}{% endif %} Pour en discuter, réponds simplement à l'un de nos e-mails.</c-alert>{% endif %}
+  <div class="card mb-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+    <div class="min-w-0 flex-1">
+      <p class="text-sm text-muted">Statut</p>
+      <p class="font-display text-lg font-bold">{{ post.get_status_display }}{% if post.status == "published" and post.expires_at %} <span class="text-sm font-normal text-muted">jusqu'au {{ post.expires_at|date:"j F Y" }}</span>{% endif %}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if post.is_public %}<c-button href="{{ post.get_absolute_url }}" variant="secondary" size="sm" icon="eye">Voir l'annonce</c-button>{% endif %}
+      <form method="post">{% csrf_token %}
+        {% if post.status == "published" %}
+        <button type="submit" name="action" value="resolve" class="btn btn-secondary btn-sm">{% icon "party-popper" %} C'est pourvu !</button>
+        <button type="submit" name="action" value="extend" class="btn btn-ghost btn-sm">{% icon "refresh-cw" %} Prolonger</button>
+        {% else %}
+        <button type="submit" name="action" value="reopen" class="btn btn-secondary btn-sm">{% icon "refresh-cw" %} Remettre en ligne</button>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <form method="post" class="space-y-6" novalidate>
+    {% csrf_token %}
+    <c-form-errors :form="form" />
+    <c-card title="{% if post.status == 'pending' %}Ton annonce{% else %}Modifier le texte{% endif %}">
+      <div class="space-y-5">{% include "noticeboard/partials/post_fields.html" %}</div>
+    </c-card>
+    <div class="flex flex-wrap items-center justify-end gap-3">
+      {% if post.status == "pending" %}
+      <button type="submit" name="action" value="decline" formnovalidate class="btn btn-ghost">Non merci, effacer ma demande</button>
+      <button type="submit" name="action" value="publish" class="btn btn-primary btn-lg">{% icon "megaphone" %} Publier l'annonce</button>
+      {% else %}
+      <button type="submit" name="action" value="save" class="btn btn-primary">{% icon "check" %} Enregistrer</button>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if post.status != "pending" %}
+  <div class="mt-10 grid gap-4 sm:grid-cols-2">
+    {% if not has_account %}
+    <c-card title="Répondre et échanger en privé">
+      <p class="text-sm text-muted">Avec un compte gratuit, tu peux répondre aux annonces et recevoir des messages privés. On utilise l'adresse de ton annonce, il ne reste qu'à choisir un mot de passe.</p>
+      <form method="post" class="mt-4">{% csrf_token %}<button type="submit" name="action" value="account" class="btn btn-secondary btn-sm">{% icon "user-round" %} Créer mon compte</button></form>
+    </c-card>
+    {% endif %}
+    <c-card title="Supprimer l'annonce">
+      <p class="text-sm text-muted">L'annonce et ses réponses seront effacées définitivement.</p>
+      <form method="post" class="mt-4">{% csrf_token %}<button type="submit" name="action" value="delete" class="btn btn-soft-danger btn-sm" formnovalidate>{% icon "trash-2" %} Supprimer définitivement</button></form>
+    </c-card>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

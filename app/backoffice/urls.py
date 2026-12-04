@@ -1,7 +1,7 @@
 from django.urls import include, path
 
 from . import content as crud
-from .views import content, dashboard, finance, memberships, people, projects, warehouse
+from .views import content, dashboard, finance, memberships, noticeboard, people, projects, warehouse
 
 app_name = "backoffice"
 
@@ -28,6 +28,7 @@ urlpatterns = [
     path("personnes/<int:pk>/roles/", people.person_roles, name="person-roles"),
     path("personnes/<int:pk>/inviter/", people.person_invite, name="person-invite"),
     path("personnes/<int:pk>/associer/", people.person_link_account, name="person-link"),
+    path("personnes/<int:pk>/annonces-et-messages/effacer/", people.person_purge_community, name="person-purge-community"),
     # Magasin
     path("magasin/", warehouse.items, name="items"),
     path("magasin/objets/nouveau/", warehouse.item_form, name="item-create"),
@@ -59,6 +60,12 @@ urlpatterns = [
     path("aides/<int:pk>/", projects.funding_manage, name="funding-detail"),
     # Ressources
     path("ressources/", include(crud.resources.urls())),
+    # Tableau des annonces (modération)
+    path("annonces/", noticeboard.noticeboard, name="noticeboard"),
+    path("annonces/<int:pk>/", noticeboard.post_detail, name="noticeboard-post"),
+    path("annonces/<int:pk>/moderer/", noticeboard.post_moderate, name="noticeboard-post-moderate"),
+    path("annonces/reponses/<int:pk>/moderer/", noticeboard.reply_moderate, name="noticeboard-reply-moderate"),
+    path("annonces/signalements/<int:pk>/", noticeboard.report_handle, name="noticeboard-report"),
     # Contenus du site
     path("contenus/", content.content_hub, name="content"),
     path("contenus/parametres/", content.site_settings, name="settings"),

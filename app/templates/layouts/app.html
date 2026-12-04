@@ -10,7 +10,10 @@
   <div class="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-canvas/85 px-4 py-3 backdrop-blur-xl lg:hidden">
     <button type="button" class="btn btn-ghost btn-icon" @click="toggle()" :aria-expanded="open" aria-controls="app-sidebar" aria-label="Ouvrir le menu">{% icon "menu" css="text-xl" %}</button>
     <a href="{% url 'members:home' %}" class="flex items-center gap-2 font-display text-lg font-extrabold"><img src="{% static 'img/logo.svg' %}" alt="" class="size-8"> {{ site.site_name }}</a>
-    <a href="{% url 'members:profile' %}" aria-label="Mon profil"><c-avatar name="{{ user.display_name }}" src="{% if user.person.avatar %}{{ user.person.avatar.url }}{% endif %}" size="size-9" class="text-xs" /></a>
+    <div class="flex items-center gap-1">
+      <a href="{% url 'messaging:inbox' %}" class="btn btn-ghost btn-icon relative" aria-label="Messages{% if unread_messages %} ({{ unread_messages }} non lus){% endif %}">{% icon "messages-square" css="text-xl" %}{% if unread_messages %}<span class="absolute top-1 right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-canvas"></span>{% endif %}</a>
+      <a href="{% url 'members:profile' %}" aria-label="Mon profil"><c-avatar name="{{ user.display_name }}" src="{% if user.person.avatar %}{{ user.person.avatar.url }}{% endif %}" size="size-9" class="text-xs" /></a>
+    </div>
   </div>
 
   {# --------------------------------------------------------- Barre latérale #}
@@ -30,6 +33,8 @@
         <p class="px-3 pb-2 text-[0.7rem] font-bold tracking-[0.14em] text-subtle uppercase">Mon espace</p>
         <ul class="space-y-0.5">
           {% include "partials/nav_link.html" with url="/membres/" label="Accueil" icon="house" exact=True %}
+          {% include "partials/nav_link.html" with url="/annonces/" label="Annonces" icon="megaphone" %}
+          {% include "partials/nav_link.html" with url="/membres/messages/" label="Messages" icon="messages-square" badge=unread_messages %}
           {% include "partials/nav_link.html" with url="/magasin/" label="Magasin" icon="package" %}
           {% include "partials/nav_link.html" with url="/membres/notes-de-frais/" label="Notes de frais" icon="receipt" %}
           {% include "partials/nav_link.html" with url="/membres/aides-projets/" label="Aides à projet" icon="hand-coins" %}
@@ -51,6 +56,7 @@
           {% include "partials/nav_link.html" with url="/espace-ca/projets/" label="Projets" icon="clapperboard" %}
           {% include "partials/nav_link.html" with url="/espace-ca/aides/" label="Demandes d'aide" icon="hand-coins" %}
           {% include "partials/nav_link.html" with url="/espace-ca/ressources/" label="Ressources" icon="folder-open" %}
+          {% include "partials/nav_link.html" with url="/espace-ca/annonces/" label="Modération des annonces" icon="shield-alert" badge=open_reports %}
           {% include "partials/nav_link.html" with url="/espace-ca/contenus/" label="Contenus du site" icon="pen-line" %}
           {% include "partials/nav_link.html" with url="/espace-ca/journal/" label="Journal d'activité" icon="history" %}
         </ul>

@@ -89,6 +89,8 @@ INSTALLED_APPS = [
     "dashboard",
     "backoffice",
     "api",
+    "noticeboard",
+    "messaging",
 ]
 
 MIDDLEWARE = [
@@ -123,6 +125,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site",
+                "messaging.context_processors.inbox",
+                "noticeboard.context_processors.moderation",
             ],
             "builtins": ["core.templatetags.ui"],
         },

@@ -12,7 +12,8 @@
     {% if person.bio %}<p class="line-clamp-3 text-sm text-muted">{{ person.bio }}</p>{% endif %}
     {% if person.skills %}<ul class="flex flex-wrap gap-1.5">{% for item in person.skills %}<li class="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium">{{ item }}</li>{% endfor %}</ul>{% endif %}
     <div class="mt-auto flex flex-wrap gap-2 border-t border-line pt-4 text-sm">
-      {% if person.email %}<a href="mailto:{{ person.email }}" class="btn btn-secondary btn-sm">{% icon "mail" %} Écrire</a>{% endif %}
+      {% if person.site_profile_id and person.site_profile_id != user.pk %}<a href="{% url 'messaging:start' 'membre' person.pk %}" class="btn btn-secondary btn-sm">{% icon "messages-square" %} Message</a>{% endif %}
+      {% if person.email %}<a href="mailto:{{ person.email }}" class="btn btn-ghost btn-sm">{% icon "mail" %} E-mail</a>{% endif %}
       {% if person.portfolio_url %}<a href="{{ person.portfolio_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">{% icon "globe" %} Portfolio</a>{% endif %}
       {% if person.instagram_url %}<a href="{{ person.instagram_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm btn-icon" aria-label="Instagram">{% icon "brand-instagram" %}</a>{% endif %}
     </div>

@@ -162,7 +162,7 @@ SETTINGS_SECTIONS = [
         "key": "notifications",
         "label": "Notifications e-mail",
         "icon": "bell",
-        "fields": ["notify_contact", "notify_orders", "notify_memberships", "notify_finance", "notify_funding"],
+        "fields": ["notify_contact", "notify_orders", "notify_memberships", "notify_finance", "notify_funding", "notify_noticeboard"],
     },
     {
         "key": "adhesions",

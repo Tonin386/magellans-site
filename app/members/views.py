@@ -10,17 +10,20 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from bank.models import Invoice
 from core.audit import log_activity
 from core.emails import send_templated_email
+from core.http import safe_next
 from core.models import SiteSettings
 from core.permissions import has_capability
 from dashboard.models import ProjectFundingRequest
 from memberships.models import Membership, Season
+from messaging.models import PrivateMessage
+from noticeboard.models import Post, Reply
 from warehouse.models import OPEN_STATUSES, Order, OrderStatus
 
 from .forms import AccountDeletionForm, ProfileForm, StyledPasswordChangeForm
@@ -54,6 +57,7 @@ def home(request):
         "draft": Order.objects.filter(user=request.user, status=OrderStatus.DRAFT).prefetch_related("lines").first(),
         "invoices": Invoice.objects.filter(author=request.user).prefetch_related("expense_set")[:5],
         "funding_requests": ProjectFundingRequest.objects.filter(asker=request.user)[:3],
+        "board_posts": Post.objects.open().order_by("-published_at")[:3],
     }
     if has_capability(request.user, "backoffice"):
         context["board_todo"] = {
@@ -72,7 +76,7 @@ def profile(request):
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Ton profil est à jour.")
-        return redirect("members:profile")
+        return redirect(safe_next(request, reverse("members:profile")))
     return render(request, "members/profile.html", {"form": form, "person": person, "season": Season.current()})
 
 
@@ -162,6 +166,28 @@ def export_data(request):
             {"intitule": inv.title, "statut": inv.get_status_display(), "date": inv.date_created.isoformat(), "total": str(inv.total_amount)}
             for inv in Invoice.objects.filter(author=request.user)
         ],
+        "annonces": [
+            {
+                "titre": post.title,
+                "categorie": post.get_category_display(),
+                "texte": post.body,
+                "lieu": post.location,
+                "quand": post.timing,
+                "coordonnees_affichees": post.show_contact,
+                "statut": post.get_status_display(),
+                "publiee": post.published_at.isoformat() if post.published_at else None,
+            }
+            for post in Post.objects.filter(author=person)
+        ],
+        "reponses_aux_annonces": [
+            {"annonce": reply.post.title, "texte": reply.body, "date": reply.created_at.isoformat(), "coordonnees_affichees": reply.show_contact}
+            for reply in Reply.objects.filter(author=request.user).select_related("post")
+        ],
+        "messages_prives_envoyes": [
+            {"conversation": message.conversation_id, "date": message.created_at.isoformat(), "texte": message.body}
+            for message in PrivateMessage.objects.filter(sender=request.user)
+        ],
+        "preferences": {"notifier_reponses": person.notify_replies, "notifier_messages": person.notify_messages},
         "demandes_aide": [
             {"projet": fr.name, "montant": fr.funding_value, "statut": fr.get_status_display(), "date": fr.deposit_date.isoformat()}
             for fr in ProjectFundingRequest.objects.filter(asker=request.user)
