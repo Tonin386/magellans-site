@@ -231,6 +231,12 @@ class Person(models.Model):
         help_text="Visible uniquement par les adhérent·es connecté·es.",
     )
     avatar = models.ImageField("Photo de profil", upload_to="avatars/", blank=True)
+    notify_replies = models.BooleanField(
+        "Me prévenir des réponses à mes annonces", default=True, help_text="Un e-mail quand quelqu'un répond sur le tableau des annonces."
+    )
+    notify_messages = models.BooleanField(
+        "Me prévenir des nouveaux messages privés", default=True, help_text="Un e-mail (sans le contenu du message) quand on t'écrit."
+    )
     created_at = models.DateTimeField("Créée le", null=True, blank=True, editable=False)
     updated_at = models.DateTimeField("Modifiée le", null=True, blank=True, editable=False)
 

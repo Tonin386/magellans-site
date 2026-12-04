@@ -65,7 +65,8 @@ def render_email(template, context):
     from .models import SiteSettings
 
     ctx = {"site": SiteSettings.load(), "site_url": settings.SITE_URL, **context}
-    subject = " ".join(render_to_string(f"emails/{template}.html#subject", ctx).split())
+    # Le gabarit échappe le HTML (« d'année » → « d&#x27;année ») : un objet d'e-mail est du texte brut.
+    subject = html.unescape(" ".join(render_to_string(f"emails/{template}.html#subject", ctx).split()))
     body = render_to_string(f"emails/{template}.html#body", ctx).strip()
     html_body = render_to_string(
         "emails/_layout.html", {**ctx, "subject": subject, "content": _to_html(body)}

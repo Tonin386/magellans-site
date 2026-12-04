@@ -1,0 +1,22 @@
+{% load noticeboard %}
+<ol class="space-y-4" aria-live="polite">
+  {% for message in thread %}
+  <li class="flex gap-3 {% if message.sender_id == user.pk %}flex-row-reverse{% endif %}">
+    <c-avatar name="{% if message.sender_id == user.pk %}{{ user|member_name }}{% else %}{{ message.sender|member_name }}{% endif %}" size="size-9" class="text-xs" />
+    <div class="group min-w-0 max-w-[85%] rounded-2xl p-3.5 text-sm {% if message.sender_id == user.pk %}rounded-tr-sm bg-amber-500/15{% else %}rounded-tl-sm bg-surface-2{% endif %}">
+      <p class="mb-1 flex items-center gap-2 text-xs text-muted">
+        <strong class="text-fg">{% if message.sender_id == user.pk %}Toi{% else %}{{ message.sender|member_name }}{% endif %}</strong>
+        <span>{{ message.created_at|date:"j M Y H:i" }}</span>
+        {% if message.sender_id == user.pk %}
+        <button type="button" class="opacity-0 transition group-hover:opacity-100 focus:opacity-100 hover:text-red-600" hx-post="{% url 'messaging:delete-message' message.pk %}" hx-confirm="Supprimer ce message ?" data-confirm-danger data-confirm-label="Supprimer" aria-label="Supprimer ce message">{% icon "trash-2" %}</button>
+        {% else %}
+        <a href="{% url 'noticeboard:report' 'message' message.pk %}" hx-get="{% url 'noticeboard:report' 'message' message.pk %}" hx-target="#modal-content" class="opacity-0 transition group-hover:opacity-100 focus:opacity-100 hover:text-fg" aria-label="Signaler ce message">{% icon "flag" %}</a>
+        {% endif %}
+      </p>
+      <p class="break-words whitespace-pre-line">{{ message.body|urlize }}</p>
+    </div>
+  </li>
+  {% empty %}
+  <li class="text-sm text-muted">Aucun message pour le moment.</li>
+  {% endfor %}
+</ol>

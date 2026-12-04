@@ -30,6 +30,7 @@
 
     <ul class="hidden items-center gap-1 text-sm font-medium lg:flex">
       {% block public_nav %}
+      <li><a href="{% url 'noticeboard:list' %}" class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 font-semibold text-amber-300 transition hover:bg-white/8 hover:text-amber-200 aria-[current=page]:bg-amber-500/15" {% nav_active '/annonces/' %}>{% icon "megaphone" %} Annonces<span class="rounded-full bg-amber-500 px-1.5 py-px text-[0.6rem] font-bold tracking-wide text-ink-950 uppercase">Nouveau</span></a></li>
       <li><a href="{% url 'films' %}" class="rounded-full px-3.5 py-2 text-ink-200 transition hover:bg-white/8 hover:text-white aria-[current=page]:text-amber-400" {% nav_active '/projets/' %}>Films</a></li>
       <li><a href="{% url 'warehouse:catalogue' %}" class="rounded-full px-3.5 py-2 text-ink-200 transition hover:bg-white/8 hover:text-white aria-[current=page]:text-amber-400" {% nav_active '/magasin/' %}>Magasin</a></li>
       <li><a href="{% url 'home' %}#a-propos" class="rounded-full px-3.5 py-2 text-ink-200 transition hover:bg-white/8 hover:text-white">L'asso</a></li>
@@ -42,7 +43,7 @@
       {% if user.is_authenticated %}
       <a href="{% url 'members:home' %}" class="btn btn-glass btn-sm hidden sm:inline-flex">
         <c-avatar name="{{ user.display_name }}" size="size-6" class="-ml-1.5 text-[0.6rem]" />
-        Mon espace
+        Mon espace{% if unread_messages %}<span class="grid min-w-5 place-items-center rounded-full bg-amber-500 px-1 text-[0.65rem] font-bold text-ink-950" title="Messages non lus">{{ unread_messages }}</span>{% endif %}
       </a>
       {% else %}
       <a href="{% url 'login' %}" class="btn btn-ghost btn-sm hidden text-ink-100 hover:bg-white/10 sm:inline-flex">Connexion</a>
@@ -58,6 +59,7 @@
 
   <div id="menu-mobile" x-show="menuOpen" x-cloak x-collapse class="border-t border-white/8 lg:hidden">
     <ul class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 font-display text-2xl font-bold" @click="closeMenu()">
+      <li><a href="{% url 'noticeboard:list' %}" class="flex items-center gap-2 rounded-2xl px-3 py-2.5 text-amber-300 hover:bg-white/8">{% icon "megaphone" %} Annonces <span class="rounded-full bg-amber-500 px-2 py-0.5 font-sans text-xs font-bold text-ink-950 uppercase">Nouveau</span></a></li>
       <li><a href="{% url 'films' %}" class="block rounded-2xl px-3 py-2.5 hover:bg-white/8">Films</a></li>
       <li><a href="{% url 'warehouse:catalogue' %}" class="block rounded-2xl px-3 py-2.5 hover:bg-white/8">Magasin</a></li>
       <li><a href="{% url 'home' %}#a-propos" class="block rounded-2xl px-3 py-2.5 hover:bg-white/8">L'asso</a></li>

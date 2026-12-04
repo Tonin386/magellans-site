@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% load noticeboard %}
+{% block title %}{{ post.title }} · modération{% endblock %}
+{% block content %}
+<c-page-header eyebrow="Espace CA · Annonces" title="{{ post.title }}" back="{% url 'backoffice:noticeboard' %}" back_label="Modération des annonces">
+  {% if post.is_public %}<c-button href="{{ post.get_absolute_url }}" variant="secondary" icon="external-link">Voir sur le site</c-button>{% endif %}
+</c-page-header>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <c-card title="Annonce" subtitle="{{ post.get_category_display }} · {{ post.get_status_display }}{% if post.is_hidden %} · masquée{% endif %}">
+      <p class="whitespace-pre-line text-sm">{{ post.body }}</p>
+    </c-card>
+    <c-card title="Réponses ({{ replies|length }})" body_class="p-0">
+      <ul class="divide-y divide-line">
+        {% for reply in replies %}
+        <li class="p-4 sm:px-6 {% if reply.is_hidden %}bg-red-500/5{% endif %}">
+          <p class="text-xs text-muted"><strong class="text-fg">{{ reply.author.display_name }}</strong> ({{ reply.author.email }}) · {{ reply.created_at|date:"j M Y H:i" }}{% if reply.is_hidden %} · <span class="font-semibold text-red-600">masquée{% if reply.hidden_reason %} : {{ reply.hidden_reason }}{% endif %}</span>{% endif %}</p>
+          <p class="mt-1 whitespace-pre-line text-sm">{{ reply.body }}</p>
+          <form method="post" action="{% url 'backoffice:noticeboard-reply-moderate' reply.pk %}" class="mt-2 flex flex-wrap items-center gap-2">{% csrf_token %}
+            {% if reply.is_hidden %}<button type="submit" name="action" value="unhide" class="btn btn-ghost btn-sm">{% icon "eye" %} Rendre visible</button>
+            {% else %}<input type="text" name="reason" class="input h-9 max-w-xs py-1 text-sm" placeholder="Motif (facultatif)" aria-label="Motif du masquage"><button type="submit" name="action" value="hide" class="btn btn-ghost btn-sm">{% icon "eye-off" %} Masquer</button>{% endif %}
+            <button type="button" class="btn btn-ghost btn-sm text-red-600" hx-post="{% url 'backoffice:noticeboard-reply-moderate' reply.pk %}" hx-vals='{"action": "delete"}' hx-confirm="Supprimer définitivement cette réponse ?" data-confirm-danger data-confirm-label="Supprimer">{% icon "trash-2" %} Supprimer</button>
+          </form>
+        </li>
+        {% empty %}
+        <li class="px-6 py-6 text-sm text-muted">Aucune réponse.</li>
+        {% endfor %}
+      </ul>
+    </c-card>
+  </div>
+  <aside class="space-y-6">
+    <c-card title="Informations">
+      <dl class="space-y-2 text-sm">
+        <div><dt class="text-muted">Nom affiché</dt><dd class="font-semibold">{{ post|post_author_name }}</dd></div>
+        <div><dt class="text-muted">E-mail</dt><dd>{{ post.author_email|default:"—" }}</dd></div>
+        {% if post.author %}<div><dt class="text-muted">Fiche</dt><dd><a href="{% url 'backoffice:person-detail' post.author.pk %}" class="link">{{ post.author.display_name }}</a></dd></div>{% endif %}
+        <div><dt class="text-muted">Origine</dt><dd>{{ post.get_source_display }}</dd></div>
+        <div><dt class="text-muted">Déposée</dt><dd>{{ post.created_at|date:"j M Y H:i" }}</dd></div>
+        {% if post.published_at %}<div><dt class="text-muted">Publiée</dt><dd>{{ post.published_at|date:"j M Y H:i" }}{% if post.expires_at %}, jusqu'au {{ post.expires_at|date:"j M Y" }}{% endif %}</dd></div>{% endif %}
+        <div><dt class="text-muted">Coordonnées affichées</dt><dd>{{ post.show_contact|yesno:"Oui (membres connecté·es),Non" }}</dd></div>
+      </dl>
+    </c-card>
+    <c-card title="Modération">
+      <form method="post" action="{% url 'backoffice:noticeboard-post-moderate' post.pk %}" class="space-y-3">{% csrf_token %}
+        {% if post.is_hidden %}
+        <p class="text-sm text-muted">Masquée{% if post.hidden_reason %} : {{ post.hidden_reason }}{% endif %}.</p>
+        <button type="submit" name="action" value="unhide" class="btn btn-secondary w-full">{% icon "eye" %} Rendre visible</button>
+        {% else %}
+        <label class="label" for="hide-reason">Motif du masquage (visible par l'auteur·ice)</label>
+        <input id="hide-reason" type="text" name="reason" class="input" maxlength="300" placeholder="Ex. : annonce commerciale">
+        <button type="submit" name="action" value="hide" class="btn btn-secondary w-full">{% icon "eye-off" %} Masquer l'annonce</button>
+        {% endif %}
+      </form>
+      <button type="button" class="btn btn-soft-danger mt-3 w-full" hx-post="{% url 'backoffice:noticeboard-post-moderate' post.pk %}" hx-vals='{"action": "delete"}' hx-confirm="Supprimer définitivement l'annonce et ses réponses ?" data-confirm-danger data-confirm-label="Supprimer">{% icon "trash-2" %} Supprimer</button>
+    </c-card>
+    {% if reports %}
+    <c-card title="Signalements">
+      <ul class="space-y-2 text-sm">{% for report in reports %}<li>{{ report.created_at|date:"j M Y" }} · {{ report.get_reason_display }} · <c-badge tone="{% if report.status == 'open' %}warning{% else %}neutral{% endif %}">{{ report.get_status_display }}</c-badge></li>{% endfor %}</ul>
+    </c-card>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

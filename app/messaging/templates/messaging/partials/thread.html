@@ -1,0 +1,18 @@
+<div id="thread-messages" hx-get="{% url 'messaging:conversation' conversation.pk %}?rafraichir=1" hx-trigger="every 20s" hx-swap="innerHTML">
+  {% include "messaging/partials/messages.html" %}
+</div>
+{% if blocked %}
+<p class="mt-5 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">{% icon "ban" %} {% if blocked_by_me %}Tu as bloqué cette personne : elle ne peut plus t'écrire.{% else %}Tu ne peux plus écrire dans cette conversation.{% endif %}</p>
+{% elif not other or not other.is_active %}
+<p class="mt-5 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">Ce compte n'est plus actif.</p>
+{% else %}
+<form class="mt-5 space-y-3 border-t border-line pt-5" method="post" action="{% url 'messaging:conversation' conversation.pk %}" hx-post="{% url 'messaging:conversation' conversation.pk %}" hx-target="#thread" hx-swap="innerHTML" novalidate>
+  {% csrf_token %}
+  <c-form-errors :form="form" />
+  <c-field :field="form.body" hide_label="1" />
+  <div class="flex items-center justify-between gap-3">
+    <p class="text-xs text-muted">Pour partager ton téléphone ou ton e-mail, écris-le simplement ici : seule cette personne le verra.</p>
+    <button type="submit" class="btn btn-primary btn-sm"><span class="htmx-indicator spinner -ml-1"></span>{% icon "send" %} Envoyer</button>
+  </div>
+</form>
+{% endif %}

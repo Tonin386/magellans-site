@@ -19,6 +19,8 @@ urlpatterns = [
     path("", include("core.urls")),
     path("", include("members.auth_urls")),
     path("", include("showcase.urls")),
+    path("annonces/", include("noticeboard.urls")),
+    path("membres/messages/", include("messaging.urls")),
     path("membres/notes-de-frais/", include("bank.urls")),
     path("membres/aides-projets/", include("dashboard.urls_funding")),
     path("membres/ressources/", include("dashboard.urls_resources")),

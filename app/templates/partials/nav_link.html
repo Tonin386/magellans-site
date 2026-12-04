@@ -3,5 +3,6 @@
      class="group flex items-center gap-3 rounded-xl px-3 py-2 font-medium text-muted transition hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-accent-soft aria-[current=page]:text-fg">
     <span class="text-base text-subtle transition group-hover:text-fg group-aria-[current=page]:text-accent">{% icon icon %}</span>
     <span class="truncate">{{ label }}</span>
+    {% if badge %}<span class="ml-auto grid min-w-5 place-items-center rounded-full bg-amber-500 px-1.5 text-[0.7rem] font-bold text-ink-950">{{ badge }}</span>{% endif %}
   </a>
 </li>

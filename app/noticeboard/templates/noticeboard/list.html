@@ -1,0 +1,72 @@
+{% extends base_template %}
+
+{% block title %}Le tableau des annonces{% endblock %}
+{% block description %}Tournages, castings, matériel, coups de main : les annonces de la communauté Magellans. Publie la tienne, réponds à celles des autres.{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<div class="{% if not user.is_authenticated %}mx-auto max-w-7xl px-4 pt-14 pb-24 sm:px-6{% endif %}">
+  {% if user.is_authenticated %}
+  <c-page-header title="Le tableau des annonces" subtitle="Une équipe à monter, un rôle à pourvoir, du matériel ou un lieu à trouver ? Publie ton annonce : toute la communauté Magellans peut y répondre.">
+    <c-button href="{% url 'noticeboard:mine' %}" variant="secondary" icon="folder-open">Mes annonces</c-button>
+    <c-button href="{% url 'noticeboard:create' %}" icon="megaphone">Publier une annonce</c-button>
+  </c-page-header>
+  {% else %}
+  <header class="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div class="max-w-3xl">
+      <p class="eyebrow">Communauté</p>
+      <h1 class="mt-3 text-5xl font-extrabold text-white sm:text-7xl">Le tableau des <span class="accent-serif text-gradient">annonces</span></h1>
+      <p class="mt-5 text-lg text-ink-300">Une équipe à monter, un rôle à pourvoir, du matériel ou un lieu à trouver ? Publie ton annonce, même sans compte : toute la communauté Magellans peut y répondre.</p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-3">
+      <c-button href="{% url 'noticeboard:create' %}" size="lg" icon="megaphone">Publier une annonce</c-button>
+    </div>
+  </header>
+  {% endif %}
+
+  <form id="board-filters" class="mb-6 flex flex-col gap-3" method="get" action="{% url 'noticeboard:list' %}"
+        hx-get="{% url 'noticeboard:list' %}" hx-target="#board-results" hx-trigger="input changed delay:300ms from:input[name=q], change" hx-push-url="true">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <label class="relative block flex-1 sm:max-w-md">
+        <span class="sr-only">Rechercher une annonce</span>
+        <span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-subtle">{% icon "search" %}</span>
+        <input type="search" name="q" value="{{ query }}" placeholder="Rechercher : chef op, Lyon, drone…" class="input pl-10">
+      </label>
+      <label class="flex cursor-pointer items-center gap-2 text-sm text-muted sm:ml-auto">
+        <input type="checkbox" name="pourvues" value="1" class="checkbox" {% if show_resolved %}checked{% endif %}> Afficher aussi les annonces pourvues
+      </label>
+    </div>
+    <fieldset class="scrollbar-none -mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 pb-1">
+      <legend class="sr-only">Catégorie</legend>
+      <label class="relative shrink-0 cursor-pointer">
+        <input type="radio" name="categorie" value="" class="peer sr-only" {% if not category %}checked{% endif %}>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold text-muted transition peer-checked:border-amber-500 peer-checked:bg-amber-500 peer-checked:text-ink-950 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-500 hover:border-line-strong">Toutes</span>
+      </label>
+      {% for value, label in categories %}
+      <label class="relative shrink-0 cursor-pointer">
+        <input type="radio" name="categorie" value="{{ value }}" class="peer sr-only" {% if category == value %}checked{% endif %}>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-sm font-semibold text-muted transition peer-checked:border-amber-500 peer-checked:bg-amber-500 peer-checked:text-ink-950 peer-focus-visible:ring-2 peer-focus-visible:ring-amber-500 hover:border-line-strong">{{ label }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <noscript><button type="submit" class="btn btn-secondary btn-sm self-start">Filtrer</button></noscript>
+  </form>
+
+  <div id="board-results">{% include "noticeboard/partials/post_list.html" %}</div>
+
+  <section class="mt-14 grid gap-4 rounded-3xl border border-line p-6 sm:grid-cols-3 sm:p-8">
+    <div class="flex gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent-soft text-lg text-accent">{% icon "megaphone" %}</span>
+      <p class="text-sm text-muted"><strong class="block text-fg">Publie en deux minutes</strong>Avec ou sans compte. Sans compte, un lien de confirmation t'est envoyé par e-mail.</p>
+    </div>
+    <div class="flex gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent-soft text-lg text-accent">{% icon "lock-keyhole" %}</span>
+      <p class="text-sm text-muted"><strong class="block text-fg">Tes coordonnées restent privées</strong>Seuls ton prénom et l'initiale de ton nom sont affichés, sauf si tu choisis d'en montrer plus.</p>
+    </div>
+    <div class="flex gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent-soft text-lg text-accent">{% icon "messages-square" %}</span>
+      <p class="text-sm text-muted"><strong class="block text-fg">Échange en privé</strong>Les inscrit·es peuvent répondre publiquement ou s'écrire par message privé, directement sur le site.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "layouts/app.html" %}
+
+{% block title %}Conversation avec {{ other_name }}{% endblock %}
+
+{% block content %}
+<c-page-header title="{{ other_name }}" back="{% url 'messaging:inbox' %}" back_label="Messages"
+               subtitle="{% if conversation.post %}À propos de l'annonce « {{ conversation.post.title }} »{% endif %}">
+  {% if conversation.post and conversation.post.is_public %}<c-button href="{{ conversation.post.get_absolute_url }}" variant="ghost" size="sm" icon="megaphone">Voir l'annonce</c-button>{% endif %}
+  <form method="post" action="{% url 'messaging:archive' conversation.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">{% icon "archive" %} {% if participation.archived %}Désarchiver{% else %}Archiver{% endif %}</button></form>
+  {% if other %}
+  <form method="post" action="{% url 'messaging:block' conversation.pk %}">{% csrf_token %}
+    {% if blocked_by_me %}<button type="submit" class="btn btn-secondary btn-sm">{% icon "user-round" %} Débloquer</button>
+    {% else %}<button type="submit" class="btn btn-ghost btn-sm text-red-600 dark:text-red-400">{% icon "ban" %} Bloquer</button>{% endif %}
+  </form>
+  {% endif %}
+</c-page-header>
+
+<div class="card mx-auto max-w-3xl">
+  <div id="thread" class="card-body">
+    {% include "messaging/partials/thread.html" %}
+  </div>
+</div>
+<p class="mx-auto mt-4 max-w-3xl text-center text-xs text-muted">{% icon "lock-keyhole" %} Conversation privée. Un problème ? Signale un message : seul ce message sera transmis au CA.</p>
+{% endblock %}

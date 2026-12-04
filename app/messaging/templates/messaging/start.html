@@ -1,0 +1,19 @@
+{% extends "layouts/app.html" %}
+
+{% block title %}Écrire à {{ recipient_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <c-page-header title="Écrire à {{ recipient_name }}" back="{% if post %}{{ post.get_absolute_url }}{% else %}{% url 'members:directory' %}{% endif %}"
+                 subtitle="{% if post %}À propos de l'annonce « {{ post.title }} ». {% endif %}Ton message est privé : seule cette personne pourra le lire." />
+  <form method="post" class="card card-body space-y-4" novalidate>
+    {% csrf_token %}
+    <c-form-errors :form="form" />
+    <c-field :field="form.body" />
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-xs text-muted">{{ recipient_name }} sera prévenu·e par e-mail (sans le contenu de ton message).</p>
+      <button type="submit" class="btn btn-primary">{% icon "send" %} Envoyer</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% partialdef subject %}Confirme la publication de ton annonce{% endpartialdef %}
+{% partialdef body %}{% autoescape off %}
+Bonjour {{ post.pending_name|default:"" }},
+
+Tu as déposé une annonce sur le tableau des annonces de {{ site.site_name }} :
+
+> **{{ post.title }}**
+
+Pour la publier, il suffit de cliquer ci-dessous. Tu pourras la relire et la modifier avant.
+
+[[Publier mon annonce|{{ site_url }}{{ post.get_manage_url }}]]
+
+Sur le site, seuls ton prénom et l'initiale de ton nom seront affichés. Tes coordonnées restent privées, sauf si tu choisis de les montrer aux membres connecté·es.
+
+Garde cet e-mail : le même lien te permettra plus tard de modifier, clore ou supprimer ton annonce à tout moment.
+
+Sans confirmation de ta part, l'annonce sera effacée dans 30 jours. Ce n'est pas toi ? Ignore simplement ce message.
+
+L'équipe {{ site.site_name }}
+{% endautoescape %}{% endpartialdef %}

@@ -4,7 +4,7 @@
 
 {% if reason %}Message : « {{ reason }} »{% endif %}
 
-Pour traiter la demande : désactiver le compte, anonymiser la fiche personne (en conservant les éléments comptables obligatoires), puis confirmer à la personne par e-mail dans un délai d'un mois (RGPD).
+Pour traiter la demande : désactiver le compte, effacer ses annonces, réponses et messages privés (bouton « Tout effacer (RGPD) » sur sa fiche), anonymiser la fiche personne (en conservant les éléments comptables obligatoires), puis confirmer à la personne par e-mail dans un délai d'un mois (RGPD).
 
 [[Ouvrir la fiche dans l'espace CA|{{ site_url }}{% url 'backoffice:person-detail' member.person.pk %}]]
 {% endautoescape %}{% endpartialdef %}

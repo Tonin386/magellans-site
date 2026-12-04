@@ -44,6 +44,14 @@
       </div>
     </c-card>
 
+    <c-card title="Annonces et messages" subtitle="Sur le tableau des annonces, seuls ton prénom et l'initiale de ton nom sont affichés. Ton e-mail et ton téléphone ne sont montrés que si tu le choisis, annonce par annonce.">
+      <div class="space-y-4">
+        <c-field :field="form.notify_replies" />
+        <c-field :field="form.notify_messages" />
+      </div>
+    </c-card>
+
+    {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
     <div class="flex justify-end">
       <button type="submit" class="btn btn-primary btn-lg">{% icon "check" %} Enregistrer</button>
     </div>

@@ -1,0 +1,12 @@
+{% partialdef subject %}Ton annonce « {{ post.title|truncatechars:60 }} » expire bientôt{% endpartialdef %}
+{% partialdef body %}{% autoescape off %}
+Bonjour,
+
+Ton annonce **{{ post.title }}** sera retirée du tableau le {{ post.expires_at|date:"j F Y" }}.
+
+Toujours d'actualité ? Prolonge-la de 90 jours en un clic. Déjà pourvue ? Tu peux la marquer comme telle, ou simplement la laisser expirer.
+
+[[Prolonger ou gérer mon annonce|{{ site_url }}{{ post.get_manage_url }}]]
+
+L'équipe {{ site.site_name }}
+{% endautoescape %}{% endpartialdef %}

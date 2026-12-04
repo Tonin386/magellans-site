@@ -15,6 +15,9 @@
   {% for page in pages_to_review %}<a href="{% url 'backoffice:pages-edit' page.pk %}">{{ page.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %} : ces pages sont marquées « à relire ».
 </c-alert>
 {% endif %}
+{% if open_reports %}
+<c-alert tone="danger" title="Tableau des annonces : {{ open_reports }} signalement{{ open_reports|pluralize }} à traiter" class="mb-4">Un contenu a été signalé par un·e visiteur·se. <a href="{% url 'backoffice:noticeboard' %}">Examiner</a></c-alert>
+{% endif %}
 {% if webhook_errors %}
 <c-alert tone="danger" title="Notifications HelloAsso en erreur" class="mb-4">{{ webhook_errors }} notification(s) n'ont pas pu être traitées ces 30 derniers jours. <a href="{% url 'backoffice:helloasso' %}">Voir le journal HelloAsso</a></c-alert>
 {% endif %}

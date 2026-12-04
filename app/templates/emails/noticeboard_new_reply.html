@@ -1,0 +1,21 @@
+{% load noticeboard %}{% partialdef subject %}{% if to_author %}Nouvelle réponse à ton annonce « {{ post.title|truncatechars:60 }} »{% else %}Du nouveau sur l'annonce « {{ post.title|truncatechars:60 }} »{% endif %}{% endpartialdef %}
+{% partialdef body %}{% autoescape off %}
+Bonjour,
+
+{% if to_author %}**{{ reply.author|member_name }}** a répondu à ton annonce **{{ post.title }}** :{% else %}L'auteur·ice de l'annonce **{{ post.title }}**, à laquelle tu as répondu, a publié un message :{% endif %}
+
+{{ reply.body|truncatechars:800|blockquote }}
+
+[[Voir la réponse|{{ site_url }}{{ reply.get_absolute_url }}]]
+{% if to_author %}{% if has_account %}
+Tu peux lui répondre publiquement sous l'annonce, ou lui écrire en privé depuis le site.{% else %}
+Pour lui répondre (publiquement ou en message privé), crée ton compte en un clic depuis la page de gestion de ton annonce, avec cette même adresse e-mail :
+
+[[Gérer mon annonce|{{ site_url }}{{ post.get_manage_url }}]]{% endif %}
+
+Ton annonce est pourvue ? Marque-la comme telle pour ne plus recevoir de réponses.{% endif %}
+
+Pour ne plus recevoir ces e-mails : {% if has_account %}décoche l'option dans ton profil ({{ site_url }}{% url 'members:profile' %}){% else %}supprime ou clos l'annonce depuis la page de gestion{% endif %}.
+
+L'équipe {{ site.site_name }}
+{% endautoescape %}{% endpartialdef %}

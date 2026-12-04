@@ -1,4 +1,5 @@
 {% extends "layouts/app.html" %}
+{% load noticeboard %}
 
 {% block title %}Mon espace{% endblock %}
 
@@ -64,6 +65,31 @@
     </a>
   </section>
 </div>
+
+{# --- Tableau des annonces & messages ------------------------------------ #}
+<section class="mt-6 overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/12 via-transparent to-transparent">
+  <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+    <div class="flex items-start gap-4">
+      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-amber-500 text-2xl text-ink-950">{% icon "megaphone" %}</span>
+      <div>
+        <p class="font-display text-lg font-bold">Le tableau des annonces <c-badge tone="brand" plain="1">Nouveau</c-badge></p>
+        <p class="text-sm text-muted">Tournages, castings, matériel, coups de main : publie ta recherche ou réponds à celles des autres.</p>
+      </div>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-2">
+      <c-button href="{% url 'messaging:inbox' %}" variant="secondary" size="sm" icon="messages-square">Messages{% if unread_messages %} ({{ unread_messages }}){% endif %}</c-button>
+      <c-button href="{% url 'noticeboard:list' %}" variant="secondary" size="sm">Voir les annonces</c-button>
+      <c-button href="{% url 'noticeboard:create' %}" size="sm" icon="plus">Publier</c-button>
+    </div>
+  </div>
+  {% if board_posts %}
+  <ul class="grid gap-px border-t border-amber-500/20 bg-line sm:grid-cols-3">
+    {% for post in board_posts %}
+    <li class="bg-surface"><a href="{{ post.get_absolute_url }}" class="block h-full p-4 transition hover:bg-surface-2"><span class="text-xs font-semibold text-accent">{{ post.get_category_display }}</span><span class="mt-1 line-clamp-2 block text-sm font-semibold">{{ post.title }}</span><span class="mt-1 block text-xs text-muted">{{ post.published_at|since }}{% if post.location %} · {{ post.location }}{% endif %}</span></a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
 
 {% if board_todo %}
 <section class="mt-6 rounded-3xl border border-amber-500/30 bg-accent-soft p-5">

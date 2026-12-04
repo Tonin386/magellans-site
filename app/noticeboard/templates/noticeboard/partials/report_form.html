@@ -1,0 +1,30 @@
+<span data-modal-title class="sr-only">Signaler un contenu</span>
+{% if done %}
+<div class="py-6 text-center" role="status">
+  <span class="mx-auto grid size-14 place-items-center rounded-full bg-emerald-500/15 text-2xl text-emerald-500">{% icon "circle-check" %}</span>
+  <p class="mt-4 font-display text-lg font-bold">Merci pour ton signalement</p>
+  <p class="mt-1 text-sm text-muted">Le CA a été prévenu et va examiner ce contenu.</p>
+  <button type="button" class="btn btn-secondary btn-sm mt-5" @click="hide()">Fermer</button>
+</div>
+{% else %}
+<form method="post" action="{% url 'noticeboard:report' kind target.pk %}" hx-post="{% url 'noticeboard:report' kind target.pk %}" hx-target="#modal-content" class="space-y-5" novalidate>
+  {% csrf_token %}
+  <p class="text-sm text-muted">Ce contenu ne respecte pas les règles du site ? Dis-nous pourquoi : le CA sera prévenu{% if kind == "message" %} et ne verra que ce message, pas le reste de la conversation{% endif %}.</p>
+  <c-form-errors :form="form" />
+  <fieldset class="min-w-0{% if form.reason.errors %} has-error{% endif %}">
+    <legend class="label">{{ form.reason.label }}</legend>
+    <div class="grid gap-2 sm:grid-cols-2">
+      {% for choice in form.reason %}
+      <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 py-2.5 text-sm transition hover:border-line-strong has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/10">
+        {{ choice.tag }}<span>{{ choice.choice_label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% for error in form.reason.errors %}<p class="field-error">{% icon "circle-alert" %} {{ error }}</p>{% endfor %}
+  </fieldset>
+  <c-field :field="form.details" />
+  <div class="flex justify-end gap-2">
+    <button type="submit" class="btn btn-primary"><span class="htmx-indicator spinner -ml-1"></span>{% icon "flag" %} Envoyer le signalement</button>
+  </div>
+</form>
+{% endif %}

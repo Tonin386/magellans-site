@@ -1,0 +1,23 @@
+{% load noticeboard %}{% partialdef subject %}{% if kind == "report" %}[Annonces] Signalement : {{ report.target_repr|truncatechars:60 }}{% else %}[Annonces] Nouvelle annonce : {{ post.title|truncatechars:60 }}{% endif %}{% endpartialdef %}
+{% partialdef body %}{% autoescape off %}
+{% if kind == "report" %}**Un contenu a été signalé sur le site.**
+
+- **Contenu :** {{ report.target_repr }} ({{ report.content_type.name }})
+- **Motif :** {{ report.get_reason_display }}{% if report.details %}
+- **Précisions :** {{ report.details }}{% endif %}
+
+{{ report.excerpt|truncatechars:1200|blockquote }}
+
+[[Traiter le signalement|{{ site_url }}{% url 'backoffice:noticeboard' %}]]
+{% else %}**Une nouvelle annonce vient d'être publiée sur le tableau.** Elle est déjà en ligne (modération a posteriori) : rien à faire si elle respecte les règles du site.
+
+- **Titre :** {{ post.title }}
+- **Catégorie :** {{ post.get_category_display }}
+- **Auteur·ice :** {{ post|post_author_name }} ({{ post.author_email }})
+- **Origine :** {{ post.get_source_display }}
+
+{{ post.body|truncatechars:1200|blockquote }}
+
+[[Voir l'annonce|{{ site_url }}{{ post.get_absolute_url }}]]
+{% endif %}
+{% endautoescape %}{% endpartialdef %}

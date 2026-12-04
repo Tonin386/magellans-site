@@ -1,0 +1,153 @@
+{% extends base_template %}
+{% load noticeboard %}
+
+{% block title %}{{ post.title }} · Annonces{% endblock %}
+{% block description %}{{ post.get_category_display }} — {{ post.body|truncatechars:150 }}{% endblock %}
+{% block og_title %}{{ post.title }}{% endblock %}
+{% block og_description %}{{ post.body|truncatechars:180 }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<div class="{% if not user.is_authenticated %}mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6{% endif %}">
+  <a href="{% url 'noticeboard:list' %}" class="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition hover:text-fg">{% icon "arrow-left" %} Toutes les annonces</a>
+
+  {% if post.is_hidden %}
+  <c-alert tone="danger" title="Annonce masquée par le CA" class="mb-5">Elle n'est plus visible publiquement.{% if post.hidden_reason %} Motif : {{ post.hidden_reason }}{% endif %}</c-alert>
+  {% elif post.status == "pending" %}
+  <c-alert tone="warning" title="En attente de confirmation" class="mb-5">Cette annonce n'est pas encore publiée : son auteur·ice doit cliquer sur le lien reçu par e-mail.</c-alert>
+  {% elif post.status == "archived" %}
+  <c-alert tone="info" title="Annonce archivée" class="mb-5">Elle a expiré le {{ post.expires_at|date:"j F Y" }} et n'est plus visible publiquement.{% if is_owner %} Tu peux la remettre en ligne ci-dessous.{% endif %}</c-alert>
+  {% endif %}
+
+  <div class="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
+    <div class="min-w-0 space-y-6">
+      <article class="card overflow-hidden">
+        <div class="card-body">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">{% icon post.category_icon %} {{ post.get_category_display }}</span>
+            {% if post.status == "resolved" %}<c-badge tone="success">Pourvue</c-badge>{% endif %}
+          </div>
+          <h1 class="mt-4 text-2xl font-extrabold text-balance sm:text-4xl">{{ post.title }}</h1>
+          <dl class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+            <div class="flex items-center gap-1.5"><dt class="sr-only">Auteur·ice</dt>{% icon "user-round" %}<dd class="font-semibold text-fg">{{ post|post_author_name }}</dd></div>
+            {% if post.published_at %}<div class="flex items-center gap-1.5"><dt class="sr-only">Publiée</dt>{% icon "calendar" %}<dd>{{ post.published_at|date:"j F Y" }}</dd></div>{% endif %}
+            {% if post.location %}<div class="flex items-center gap-1.5"><dt class="sr-only">Lieu</dt>{% icon "map-pin" %}<dd>{{ post.location }}</dd></div>{% endif %}
+            {% if post.timing %}<div class="flex items-center gap-1.5"><dt class="sr-only">Quand</dt>{% icon "calendar-clock" %}<dd>{{ post.timing }}</dd></div>{% endif %}
+          </dl>
+          <div class="mt-6 text-[0.95rem] leading-relaxed break-words whitespace-pre-line">{{ post.body|urlize }}</div>
+        </div>
+        <footer class="flex flex-wrap items-center gap-2 border-t border-line px-5 py-4 sm:px-6">
+          {% if can_message %}
+          <c-button href="{% url 'messaging:start' 'annonce' post.pk %}" icon="messages-square" size="sm">Écrire en privé</c-button>
+          {% elif not user.is_authenticated and post.is_open %}
+          <c-button href="{% url 'login' %}?next={{ request.path|urlencode }}" icon="log-in" size="sm">Se connecter pour répondre</c-button>
+          {% endif %}
+          {% if is_owner or is_moderator %}
+          <c-button href="{% url 'noticeboard:edit' post.pk %}" variant="secondary" size="sm" icon="square-pen">Modifier</c-button>
+          {% if post.status == "published" %}
+          <button type="button" class="btn btn-secondary btn-sm" hx-post="{% url 'noticeboard:action' post.pk 'resolve' %}" hx-confirm="Marquer l'annonce comme pourvue ? Elle restera visible mais n'acceptera plus de réponses." data-confirm-label="C'est pourvu !">{% icon "party-popper" %} C'est pourvu !</button>
+          <button type="button" class="btn btn-ghost btn-sm" hx-post="{% url 'noticeboard:action' post.pk 'extend' %}">{% icon "refresh-cw" %} Prolonger</button>
+          {% elif post.status == "resolved" or post.status == "archived" %}
+          <button type="button" class="btn btn-secondary btn-sm" hx-post="{% url 'noticeboard:action' post.pk 'reopen' %}">{% icon "refresh-cw" %} Remettre en ligne</button>
+          {% endif %}
+          <button type="button" class="btn btn-soft-danger btn-sm" hx-post="{% url 'noticeboard:action' post.pk 'delete' %}" hx-confirm="Supprimer définitivement l'annonce « {{ post.title }} » et ses réponses ?" data-confirm-danger data-confirm-label="Supprimer">{% icon "trash-2" %} Supprimer</button>
+          {% endif %}
+          {% if post.is_public and not is_owner %}
+          <a href="{% url 'noticeboard:report' 'annonce' post.pk %}" hx-get="{% url 'noticeboard:report' 'annonce' post.pk %}" hx-target="#modal-content" class="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-fg">{% icon "flag" %} Signaler</a>
+          {% endif %}
+        </footer>
+      </article>
+
+      <section id="reponses" aria-labelledby="reponses-titre" class="space-y-4">
+        <h2 id="reponses-titre" class="font-display text-xl font-bold">{% with count=replies|length %}{% if count %}{{ count }} réponse{{ count|pluralize }}{% else %}Réponses{% endif %}{% endwith %}</h2>
+        {% for reply in replies %}
+        <article id="reponse-{{ reply.pk }}" class="card scroll-mt-24 p-5 {% if reply.is_hidden %}border-dashed opacity-70{% endif %}">
+          <header class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <c-avatar name="{{ reply.author|member_name }}" size="size-8" class="text-[0.65rem]" />
+            <strong>{{ reply.author|member_name }}</strong>
+            {% if reply.author.person and reply.author.person.pk == post.author_id %}<c-badge tone="brand" plain="1">Auteur·ice de l'annonce</c-badge>{% endif %}
+            <span class="text-xs text-muted">{{ reply.created_at|date:"j M Y à H:i" }}</span>
+            {% if reply.is_hidden %}<c-badge tone="danger" plain="1">Masquée par le CA</c-badge>{% endif %}
+          </header>
+          <div class="mt-3 text-sm leading-relaxed break-words whitespace-pre-line">{{ reply.body|urlize }}</div>
+          {% if reply.show_contact %}
+          <div class="mt-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
+            {% if user.is_authenticated %}
+            <p class="flex flex-wrap gap-x-5 gap-y-1">
+              <a href="mailto:{{ reply.author.email }}" class="link inline-flex items-center gap-1.5">{% icon "mail" %} {{ reply.author.email }}</a>
+              {% if reply.author.person.phone_display %}<a href="tel:{{ reply.author.person.phone }}" class="link inline-flex items-center gap-1.5">{% icon "phone" %} {{ reply.author.person.phone_display }}</a>{% endif %}
+            </p>
+            {% else %}
+            <p class="text-muted">{% icon "lock-keyhole" %} <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="link">Connecte-toi</a> pour voir les coordonnées partagées.</p>
+            {% endif %}
+          </div>
+          {% endif %}
+          <footer class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            {% if user.is_authenticated and reply.author_id != user.pk and reply.author.is_active and not reply.is_hidden %}
+            <a href="{% url 'messaging:start' 'reponse' reply.pk %}" class="btn btn-ghost btn-sm">{% icon "messages-square" %} Écrire en privé</a>
+            {% endif %}
+            {% if reply.author_id == user.pk or is_moderator %}
+            <button type="button" class="btn btn-ghost btn-sm text-red-600 dark:text-red-400" hx-post="{% url 'noticeboard:reply-delete' reply.pk %}" hx-confirm="Supprimer cette réponse ?" data-confirm-danger data-confirm-label="Supprimer">{% icon "trash-2" %} Supprimer</button>
+            {% endif %}
+            {% if reply.author_id != user.pk and not reply.is_hidden %}
+            <a href="{% url 'noticeboard:report' 'reponse' reply.pk %}" hx-get="{% url 'noticeboard:report' 'reponse' reply.pk %}" hx-target="#modal-content" class="ml-auto inline-flex items-center gap-1 font-medium text-muted hover:text-fg">{% icon "flag" %} Signaler</a>
+            {% endif %}
+          </footer>
+        </article>
+        {% empty %}
+        <p class="text-sm text-muted">Pas encore de réponse.{% if post.is_open %} Sois le ou la première à te manifester !{% endif %}</p>
+        {% endfor %}
+
+        {% if post.is_open %}
+          {% if reply_form %}
+          <div id="reply-form-container" class="card p-5">{% include "noticeboard/partials/reply_form.html" %}</div>
+          {% elif not user.is_authenticated %}
+          <div class="card flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center">
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-xl text-accent">{% icon "message-square-reply" %}</span>
+            <p class="flex-1 text-sm text-muted"><strong class="block text-fg">Envie de répondre ?</strong>Il suffit d'un compte gratuit sur le site. Ton nom complet et tes coordonnées restent privés tant que tu ne choisis pas de les partager.</p>
+            <div class="flex shrink-0 gap-2">
+              <c-button href="{% url 'login' %}?next={{ request.path|urlencode }}" variant="secondary" size="sm">Connexion</c-button>
+              <c-button href="{% url 'register' %}" size="sm">Créer un compte</c-button>
+            </div>
+          </div>
+          {% endif %}
+        {% elif post.status == "resolved" %}
+        <p class="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">{% icon "party-popper" %} Cette annonce est pourvue : elle n'accepte plus de réponses.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="space-y-4 lg:sticky lg:top-24">
+      <div class="card p-5">
+        <p class="eyebrow">Contact</p>
+        {% if post.show_contact and post.author %}
+          {% if user.is_authenticated %}
+          <ul class="mt-3 space-y-2 text-sm">
+            {% if post.author.contact_email %}<li><a href="mailto:{{ post.author.contact_email }}" class="link inline-flex items-center gap-2 break-all">{% icon "mail" %} {{ post.author.contact_email }}</a></li>{% endif %}
+            {% if post.author.phone_display %}<li><a href="tel:{{ post.author.phone }}" class="link inline-flex items-center gap-2">{% icon "phone" %} {{ post.author.phone_display }}</a></li>{% endif %}
+          </ul>
+          {% else %}
+          <p class="mt-3 text-sm text-muted">{{ post|post_author_name }} partage ses coordonnées avec les membres connecté·es. <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="link">Se connecter</a></p>
+          {% endif %}
+        {% else %}
+        <p class="mt-3 text-sm text-muted">{{ post|post_author_name }} préfère être contacté·e via le site : réponds ci-contre{% if can_message %} ou écris-lui en privé{% endif %}.</p>
+        {% endif %}
+        {% if can_message %}<c-button href="{% url 'messaging:start' 'annonce' post.pk %}" icon="messages-square" class="mt-4 w-full">Écrire en privé</c-button>
+        {% elif user.is_authenticated and not post.author_account and not is_owner and post.is_open %}<p class="mt-4 rounded-2xl bg-surface-2 px-3 py-2 text-xs text-muted">Cette personne n'a pas encore de compte : réponds publiquement, elle sera prévenue par e-mail.</p>{% endif %}
+      </div>
+      {% if post.expires_at and post.status == "published" and is_owner %}
+      <p class="px-1 text-xs text-muted">En ligne jusqu'au {{ post.expires_at|date:"j F Y" }}. Tu recevras un rappel une semaine avant.</p>
+      {% endif %}
+      {% if others %}
+      <div class="space-y-3">
+        <p class="px-1 text-sm font-semibold">Dans la même catégorie</p>
+        {% for other in others %}
+        <a href="{{ other.get_absolute_url }}" class="card block p-4 text-sm transition hover:border-amber-500/50"><span class="line-clamp-2 font-semibold">{{ other.title }}</span><span class="mt-1 block text-xs text-muted">{{ other|post_author_name }}{% if other.location %} · {{ other.location }}{% endif %}</span></a>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <c-button href="{% url 'noticeboard:create' %}" variant="secondary" icon="megaphone" class="w-full">Publier une annonce</c-button>
+    </aside>
+  </div>
+</div>
+{% endblock %}

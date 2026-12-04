@@ -5,7 +5,8 @@
 - **Nom :** {{ data.name }}
 - **E-mail :** {{ data.email }}
 - **Téléphone :** {{ data.phone|default:"non renseigné" }}
-- **Sujet :** {{ subject_label }}
+- **Sujet :** {{ subject_label }}{% if publish %}
+- **Tableau des annonces :** publication demandée (« {{ data.post_title }} »), en ligne après confirmation par e-mail{% endif %}
 
 ---
 

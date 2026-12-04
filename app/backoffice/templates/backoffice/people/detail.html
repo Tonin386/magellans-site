@@ -131,6 +131,18 @@
       {% endif %}
     </c-card>
 
+    <c-card title="Annonces et messagerie">
+      <ul class="space-y-1 text-sm">
+        <li>{{ community.posts }} annonce{{ community.posts|pluralize }}{% if community.posts %} · <a href="{% url 'backoffice:noticeboard' %}?q={{ person.contact_email|urlencode }}" class="link">voir</a>{% endif %}</li>
+        <li>{{ community.replies }} réponse{{ community.replies|pluralize }} aux annonces</li>
+        <li>{{ community.messages }} message{{ community.messages|pluralize }} privé{{ community.messages|pluralize }} envoyé{{ community.messages|pluralize }} <span class="text-xs text-muted">(contenu non consultable)</span></li>
+      </ul>
+      {% if community.posts or community.replies or community.messages %}
+      <button type="button" class="btn btn-soft-danger btn-sm mt-4 w-full" hx-post="{% url 'backoffice:person-purge-community' person.pk %}"
+              hx-confirm="Effacer définitivement les annonces, réponses et messages privés de {{ person.display_name }} ? (demande de suppression RGPD)" data-confirm-danger data-confirm-label="Effacer">{% icon "trash-2" %} Tout effacer (RGPD)</button>
+      {% endif %}
+    </c-card>
+
     <c-card title="Rôles au CA">
       {% if can_edit_roles %}
       <form method="post" action="{% url 'backoffice:person-roles' person.pk %}" class="space-y-3">

@@ -1,0 +1,20 @@
+{% partialdef subject %}Ta demande peut être publiée sur le nouveau tableau des annonces de {{ site.site_name }}{% endpartialdef %}
+{% partialdef body %}{% autoescape off %}
+Bonjour {{ first_name|default:"" }},
+
+Tu as écrit à {{ site.site_name }} ces derniers mois{% if posts|length == 1 and posts.0.received_at %} (le {{ posts.0.received_at|date:"j F Y" }}){% endif %}. Pour que ta demande trouve plus vite preneur, le site a désormais un **tableau des annonces** : toute la communauté (membres, ancien·nes, techniciens, comédien·nes…) peut la lire et y répondre.
+
+**Rien n'est publié sans ton accord.** Nous avons préparé {% if posts|length > 1 %}tes demandes sous forme d'annonces{% else %}ta demande sous forme d'annonce{% endif %}, en masquant les e-mails et numéros de téléphone. Tu peux {% if posts|length > 1 %}les{% else %}la{% endif %} relire, la modifier, puis la publier en un clic, ou la refuser.
+{% for post in posts %}
+> **{{ post.title }}**
+>
+{{ post.body|truncatechars:400|blockquote }}
+
+[[{% if posts|length > 1 %}Voir et publier « {{ post.title|truncatechars:40 }} »{% else %}Voir et publier mon annonce{% endif %}|{{ site_url }}{{ post.get_manage_url }}]]
+{% endfor %}
+Une fois publiée, seuls ton prénom et l'initiale de ton nom apparaissent ; tes coordonnées restent privées sauf si tu choisis de les partager. Tu peux **supprimer ton annonce à tout moment** avec le même lien.
+
+Si tu ne fais rien, {% if posts|length > 1 %}ces brouillons seront effacés{% else %}ce brouillon sera effacé{% endif %} le {{ purge_date|date:"j F Y" }} et nous ne t'écrirons plus à ce sujet. Ta demande initiale reste bien sûr traitée comme avant : tu peux toujours répondre à nos e-mails.
+
+L'équipe {{ site.site_name }}
+{% endautoescape %}{% endpartialdef %}

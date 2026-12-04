@@ -1,0 +1,55 @@
+{% extends "layouts/app.html" %}
+{% block title %}Annonces · modération{% endblock %}
+{% block content %}
+<c-page-header eyebrow="Espace CA" title="Tableau des annonces" subtitle="Modération a posteriori : les annonces sont en ligne dès leur publication. Masque ou supprime ce qui ne respecte pas les règles du site.">
+  <c-button href="{% url 'noticeboard:list' %}" variant="secondary" icon="external-link">Voir le tableau</c-button>
+</c-page-header>
+
+<div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+  <c-stat label="Signalements à traiter" value="{{ reports|length }}" icon="flag" />
+  <c-stat label="Annonces en ligne" value="{{ counts.open }}" icon="megaphone" />
+  <c-stat label="En attente de confirmation" value="{{ counts.pending }}" icon="mail-check" />
+  <c-stat label="Réponses" value="{{ counts.replies }}" icon="message-square-text" />
+</div>
+
+<c-card title="Signalements à traiter" class="mb-6" body_class="p-0">
+  {% if reports %}
+  <ul class="divide-y divide-line">
+    {% for report in reports %}
+    <li class="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:px-6">
+      <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-red-500/10 text-red-600">{% icon "flag" %}</span>
+      <div class="min-w-0 flex-1 text-sm">
+        <p class="font-semibold">{{ report.get_reason_display }} · <span class="font-normal text-muted">{{ report.content_type.name }} — {{ report.target_repr }}</span></p>
+        <p class="text-xs text-muted">{{ report.created_at|date:"j M Y H:i" }}{% if report.reporter %} · par {{ report.reporter.display_name }}{% else %} · visiteur anonyme{% endif %}</p>
+        {% if report.details %}<p class="mt-2">« {{ report.details }} »</p>{% endif %}
+        <blockquote class="mt-2 line-clamp-4 border-l-2 border-line-strong pl-3 whitespace-pre-line text-muted">{{ report.excerpt }}</blockquote>
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-2">
+        {% with target=report.target %}
+        {% if target and report.content_type.model == "post" %}<c-button href="{% url 'backoffice:noticeboard-post' target.pk %}" variant="secondary" size="sm">Examiner</c-button>
+        {% elif target and report.content_type.model == "reply" %}<c-button href="{% url 'backoffice:noticeboard-post' target.post_id %}" variant="secondary" size="sm">Examiner</c-button>
+        {% elif not target %}<c-badge tone="neutral">Contenu déjà supprimé</c-badge>{% endif %}
+        {% endwith %}
+        <form method="post" action="{% url 'backoffice:noticeboard-report' report.pk %}" class="flex gap-2">{% csrf_token %}
+          <button type="submit" name="status" value="handled" class="btn btn-primary btn-sm">{% icon "check" %} Traité</button>
+          <button type="submit" name="status" value="dismissed" class="btn btn-ghost btn-sm">Sans suite</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="px-6 py-8 text-center text-sm text-muted">Aucun signalement en attente. 🎉</p>
+  {% endif %}
+</c-card>
+
+<form class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center" hx-get="{{ request.path }}" hx-target="#table" hx-trigger="change" hx-push-url="true">
+  {% include "backoffice/partials/search.html" with placeholder="Titre, texte, e-mail…" %}
+  <select name="statut" class="select sm:w-64" aria-label="Statut">
+    <option value="" {% if not status %}selected{% endif %}>Toutes les annonces</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    <option value="hidden" {% if status == "hidden" %}selected{% endif %}>Masquées par le CA</option>
+  </select>
+</form>
+<div id="table" class="card overflow-hidden">{% include "backoffice/noticeboard/partials/posts_table.html" %}</div>
+{% endblock %}
